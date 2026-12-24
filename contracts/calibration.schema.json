@@ -1,0 +1,228 @@
+{
+  "$defs": {
+    "CameraGeometry": {
+      "additionalProperties": false,
+      "properties": {
+        "K": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            }
+          ],
+          "title": "K",
+          "type": "array"
+        },
+        "D": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 14,
+          "minItems": 4,
+          "title": "D",
+          "type": "array"
+        },
+        "R": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            }
+          ],
+          "title": "R",
+          "type": "array"
+        },
+        "t": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "T",
+          "type": "array"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "maximum": 10000,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "exclusiveMinimum": 0,
+          "maximum": 10000,
+          "title": "Height",
+          "type": "integer"
+        },
+        "reprojection_rms_px": {
+          "minimum": 0,
+          "title": "Reprojection Rms Px",
+          "type": "number"
+        }
+      },
+      "required": [
+        "K",
+        "D",
+        "R",
+        "t",
+        "width",
+        "height",
+        "reprojection_rms_px"
+      ],
+      "title": "CameraGeometry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "label": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Label",
+      "type": "string"
+    },
+    "units": {
+      "const": "m",
+      "default": "m",
+      "title": "Units",
+      "type": "string"
+    },
+    "convention": {
+      "const": "right_handed_y_up",
+      "default": "right_handed_y_up",
+      "title": "Convention",
+      "type": "string"
+    },
+    "axes_description": {
+      "maxLength": 400,
+      "minLength": 5,
+      "title": "Axes Description",
+      "type": "string"
+    },
+    "cameras": {
+      "additionalProperties": {
+        "$ref": "#/$defs/CameraGeometry"
+      },
+      "propertyNames": {
+        "enum": [
+          "A",
+          "B"
+        ]
+      },
+      "title": "Cameras",
+      "type": "object"
+    }
+  },
+  "required": [
+    "label",
+    "axes_description",
+    "cameras"
+  ],
+  "title": "CalibrationProfile",
+  "type": "object"
+}

@@ -1,0 +1,91 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "cutoff_hz": {
+      "default": 3.0,
+      "exclusiveMinimum": 0,
+      "maximum": 12,
+      "title": "Cutoff Hz",
+      "type": "number"
+    },
+    "max_short_gap_s": {
+      "default": 0.1,
+      "maximum": 0.25,
+      "minimum": 0,
+      "title": "Max Short Gap S",
+      "type": "number"
+    },
+    "max_frame_gap_s": {
+      "default": 0.2,
+      "exclusiveMinimum": 0,
+      "maximum": 0.5,
+      "title": "Max Frame Gap S",
+      "type": "number"
+    },
+    "position_spike_m": {
+      "default": 0.15,
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "title": "Position Spike M",
+      "type": "number"
+    },
+    "standing_angle_deg": {
+      "default": 20,
+      "maximum": 45,
+      "minimum": 0,
+      "title": "Standing Angle Deg",
+      "type": "number"
+    },
+    "start_angle_deg": {
+      "default": 35,
+      "maximum": 90,
+      "minimum": 10,
+      "title": "Start Angle Deg",
+      "type": "number"
+    },
+    "bottom_angle_deg": {
+      "default": 65,
+      "maximum": 150,
+      "minimum": 20,
+      "title": "Bottom Angle Deg",
+      "type": "number"
+    },
+    "reversal_deg": {
+      "default": 8,
+      "exclusiveMinimum": 0,
+      "maximum": 30,
+      "title": "Reversal Deg",
+      "type": "number"
+    },
+    "min_rep_s": {
+      "default": 0.5,
+      "exclusiveMinimum": 0,
+      "maximum": 10,
+      "title": "Min Rep S",
+      "type": "number"
+    },
+    "min_coverage": {
+      "default": 0.9,
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Min Coverage",
+      "type": "number"
+    },
+    "baseline_min_visibility": {
+      "default": 0.6,
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Baseline Min Visibility",
+      "type": "number"
+    },
+    "max_baseline_time_error_s": {
+      "default": 0.025,
+      "exclusiveMinimum": 0,
+      "maximum": 0.1,
+      "title": "Max Baseline Time Error S",
+      "type": "number"
+    }
+  },
+  "title": "AnalysisOptions",
+  "type": "object"
+}

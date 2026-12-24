@@ -1,0 +1,63 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "method": {
+      "enum": [
+        "audio",
+        "manual",
+        "audio_manual"
+      ],
+      "title": "Method",
+      "type": "string"
+    },
+    "offset_s": {
+      "maximum": 3600,
+      "minimum": -3600,
+      "title": "Offset S",
+      "type": "number"
+    },
+    "scale": {
+      "default": 1,
+      "exclusiveMaximum": 1.05,
+      "exclusiveMinimum": 0.95,
+      "title": "Scale",
+      "type": "number"
+    },
+    "verified": {
+      "default": false,
+      "title": "Verified",
+      "type": "boolean"
+    },
+    "reliability_score": {
+      "anyOf": [
+        {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reliability Score"
+    },
+    "drift_detected": {
+      "default": false,
+      "title": "Drift Detected",
+      "type": "boolean"
+    },
+    "note": {
+      "default": "",
+      "maxLength": 500,
+      "title": "Note",
+      "type": "string"
+    }
+  },
+  "required": [
+    "method",
+    "offset_s"
+  ],
+  "title": "SyncProfile",
+  "type": "object"
+}

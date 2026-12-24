@@ -1,0 +1,214 @@
+{
+  "$defs": {
+    "FrameQuality": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "reliable",
+            "review",
+            "unavailable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "reprojection_error_px": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reprojection Error Px"
+        },
+        "per_joint": {
+          "additionalProperties": {
+            "enum": [
+              "reliable",
+              "review",
+              "unavailable"
+            ],
+            "type": "string"
+          },
+          "title": "Per Joint",
+          "type": "object"
+        },
+        "reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "FrameQuality",
+      "type": "object"
+    },
+    "ReconstructionFrame": {
+      "additionalProperties": false,
+      "properties": {
+        "timestamp": {
+          "minimum": 0,
+          "title": "Timestamp",
+          "type": "number"
+        },
+        "joints": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "maxItems": 3,
+                "minItems": 3,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Joints",
+          "type": "object"
+        },
+        "quality": {
+          "$ref": "#/$defs/FrameQuality"
+        },
+        "baseline_2d": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "maxItems": 2,
+                    "minItems": 2,
+                    "prefixItems": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ],
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Baseline 2D"
+        },
+        "reference_angles": {
+          "additionalProperties": {
+            "maximum": 180,
+            "minimum": 0,
+            "type": "number"
+          },
+          "title": "Reference Angles",
+          "type": "object"
+        }
+      },
+      "required": [
+        "timestamp",
+        "joints",
+        "quality"
+      ],
+      "title": "ReconstructionFrame",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source": {
+      "enum": [
+        "synthetic",
+        "calibrated_dual_view"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "units": {
+      "const": "m",
+      "default": "m",
+      "title": "Units",
+      "type": "string"
+    },
+    "convention": {
+      "const": "right_handed_y_up",
+      "default": "right_handed_y_up",
+      "title": "Convention",
+      "type": "string"
+    },
+    "calibration_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Calibration Id"
+    },
+    "camera_a_start_s": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Camera A Start S",
+      "type": "number"
+    },
+    "baseline_camera": {
+      "default": "A",
+      "enum": [
+        "A",
+        "B"
+      ],
+      "title": "Baseline Camera",
+      "type": "string"
+    },
+    "frames": {
+      "items": {
+        "$ref": "#/$defs/ReconstructionFrame"
+      },
+      "maxItems": 6000,
+      "minItems": 3,
+      "title": "Frames",
+      "type": "array"
+    }
+  },
+  "required": [
+    "source",
+    "frames"
+  ],
+  "title": "ReconstructionInput",
+  "type": "object"
+}

@@ -1,0 +1,136 @@
+{
+  "$defs": {
+    "PoseFrame": {
+      "additionalProperties": false,
+      "properties": {
+        "timestamp": {
+          "minimum": 0,
+          "title": "Timestamp",
+          "type": "number"
+        },
+        "landmarks": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/PoseLandmark"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Landmarks",
+          "type": "object"
+        }
+      },
+      "required": [
+        "timestamp",
+        "landmarks"
+      ],
+      "title": "PoseFrame",
+      "type": "object"
+    },
+    "PoseLandmark": {
+      "additionalProperties": false,
+      "properties": {
+        "pixel": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Pixel",
+          "type": "array"
+        },
+        "visibility": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visibility"
+        },
+        "presence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Presence"
+        }
+      },
+      "required": [
+        "pixel"
+      ],
+      "title": "PoseLandmark",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "camera_id": {
+      "enum": [
+        "A",
+        "B"
+      ],
+      "title": "Camera Id",
+      "type": "string"
+    },
+    "width": {
+      "exclusiveMinimum": 0,
+      "title": "Width",
+      "type": "integer"
+    },
+    "height": {
+      "exclusiveMinimum": 0,
+      "title": "Height",
+      "type": "integer"
+    },
+    "time_basis": {
+      "const": "first_decoded_video_frame",
+      "default": "first_decoded_video_frame",
+      "title": "Time Basis",
+      "type": "string"
+    },
+    "frames": {
+      "items": {
+        "$ref": "#/$defs/PoseFrame"
+      },
+      "maxItems": 6000,
+      "minItems": 1,
+      "title": "Frames",
+      "type": "array"
+    }
+  },
+  "required": [
+    "camera_id",
+    "width",
+    "height",
+    "frames"
+  ],
+  "title": "PoseSequence",
+  "type": "object"
+}
