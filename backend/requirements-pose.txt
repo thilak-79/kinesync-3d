@@ -1,0 +1,4 @@
+-r requirements.txt
+mediapipe>=0.10.21,<0.11
+av>=14,<21
+pillow>=10,<13
