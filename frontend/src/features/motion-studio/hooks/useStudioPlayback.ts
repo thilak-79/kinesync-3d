@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MovementFrame, Repetition } from '../../../types/biomechanics';
 
 export type PlaybackSpeed = 0.25 | 0.5 | 1 | 1.5 | 2;
@@ -17,6 +17,11 @@ export function useStudioPlayback(options: {
   const [selectedRepId, setSelectedRepId] = useState<number | null>(null);
   const [loopRep, setLoopRep] = useState(false);
 
+  const timeRef = useRef(currentTimeSec);
+  useEffect(() => {
+    timeRef.current = currentTimeSec;
+  }, [currentTimeSec]);
+
   useEffect(() => {
     if (!isPlaying || frames.length === 0) return;
 
@@ -26,19 +31,22 @@ export function useStudioPlayback(options: {
     const tick = (now: number) => {
       const dt = ((now - last) / 1000) * speed;
       last = now;
-      const next = currentTimeSec + dt;
+      const next = timeRef.current + dt;
 
       const activeRep = selectedRepId
         ? repetitions.find((r) => r.rep_id === selectedRepId)
         : null;
 
       if (loopRep && activeRep && next >= activeRep.end_s) {
+        timeRef.current = activeRep.start_s;
         setCurrentTimeSec(activeRep.start_s);
       } else if (next >= maxTime) {
+        timeRef.current = maxTime;
         setCurrentTimeSec(maxTime);
         setIsPlaying(false);
         return;
       } else {
+        timeRef.current = next;
         setCurrentTimeSec(next);
       }
       rafId = requestAnimationFrame(tick);
@@ -46,7 +54,7 @@ export function useStudioPlayback(options: {
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [isPlaying, speed, currentTimeSec, maxTime, loopRep, selectedRepId, repetitions, frames.length, setCurrentTimeSec]);
+  }, [isPlaying, speed, maxTime, loopRep, selectedRepId, repetitions, frames.length, setCurrentTimeSec]);
 
   const stepFrame = useCallback(
     (dir: -1 | 1) => {
@@ -54,7 +62,7 @@ export function useStudioPlayback(options: {
       let idx = 0;
       let best = Infinity;
       for (let i = 0; i < frames.length; i += 1) {
-        const d = Math.abs(frames[i].timestamp - currentTimeSec);
+        const d = Math.abs(frames[i].timestamp - timeRef.current);
         if (d < best) {
           best = d;
           idx = i;
@@ -64,7 +72,7 @@ export function useStudioPlayback(options: {
       setIsPlaying(false);
       setCurrentTimeSec(frames[nextIdx].timestamp);
     },
-    [frames, currentTimeSec, setCurrentTimeSec],
+    [frames, setCurrentTimeSec],
   );
 
   const jumpToRep = useCallback(

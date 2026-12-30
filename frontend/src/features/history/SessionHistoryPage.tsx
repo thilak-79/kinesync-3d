@@ -7,7 +7,7 @@ import { SessionFilters } from '../sessions/SessionFilters';
 import { SessionTable } from '../sessions/SessionTable';
 
 export function SessionHistoryPage() {
-  const { sessions, loading, error } = useSessionsList();
+  const { sessions, loading, error, retry } = useSessionsList();
   const [search, setSearch] = useState('');
   const [quality, setQuality] = useState<QualityStatus | 'all'>('all');
 
@@ -29,7 +29,21 @@ export function SessionHistoryPage() {
   };
 
   if (error) {
-    return <ErrorState title="History unavailable" description={error} />;
+    return (
+      <ErrorState
+        title="History unavailable"
+        description={error}
+        action={
+          <button
+            type="button"
+            onClick={retry}
+            className="rounded-[var(--ks-radius-md)] border border-[var(--ks-border-subtle)] bg-[var(--ks-bg-panel)] px-4 py-2 text-sm font-medium text-[var(--ks-text-primary)] hover:bg-[var(--ks-bg-panel-hover)] cursor-pointer"
+          >
+            Retry
+          </button>
+        }
+      />
+    );
   }
 
   return (

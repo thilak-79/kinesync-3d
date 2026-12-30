@@ -1,31 +1,20 @@
 import { Activity, AlertTriangle, Upload, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
 import { Panel } from '../../components/ui/Panel';
+import { apiClient } from '../../services/apiClient';
+import { getDataMode } from '../../services/sessionServiceFactory';
+import { useAnalysisSetup } from './analysisSetupStore';
 
-const MAX_FILE_BYTES = 250 * 1024 * 1024; // 250 MiB backend limit
-
-interface VideoSlot {
-  file: File;
-  url: string;
-}
+const MAX_FILE_BYTES = 250 * 1024 * 1024;
 
 export function NewAnalysisPage() {
   const navigate = useNavigate();
-  const [label, setLabel] = useState('Bodyweight Squat Trial');
-  const [athleteCode, setAthleteCode] = useState('ATH-01');
-  const [consent, setConsent] = useState(false);
-  const [videoA, setVideoA] = useState<VideoSlot | null>(null);
-  const [videoB, setVideoB] = useState<VideoSlot | null>(null);
+  const setup = useAnalysisSetup();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (videoA) URL.revokeObjectURL(videoA.url);
-      if (videoB) URL.revokeObjectURL(videoB.url);
-    };
-  }, [videoA, videoB]);
+  const [submitting, setSubmitting] = useState(false);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   const handleSelect = (camera: 'A' | 'B', file: File | undefined) => {
     if (!file) return;
@@ -34,18 +23,55 @@ export function NewAnalysisPage() {
       setErrorMsg(`Camera ${camera} exceeds the 250 MiB backend limit.`);
       return;
     }
-    const url = URL.createObjectURL(file);
-    if (camera === 'A') {
-      if (videoA) URL.revokeObjectURL(videoA.url);
-      setVideoA({ file, url });
-    } else {
-      if (videoB) URL.revokeObjectURL(videoB.url);
-      setVideoB({ file, url });
-    }
+    setup.selectVideo(camera, file);
   };
 
   const isDuplicate =
-    videoA && videoB && videoA.file.name === videoB.file.name && videoA.file.size === videoB.file.size;
+    setup.videoA &&
+    setup.videoB &&
+    setup.videoA.file.name === setup.videoB.file.name &&
+    setup.videoA.file.size === setup.videoB.file.size;
+
+  const handleSubmit = async () => {
+    if (!setup.videoA || !setup.videoB || !setup.consent) return;
+    setErrorMsg(null);
+
+    if (getDataMode() === 'synthetic') {
+      navigate('/calibration');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      let sid = setup.sessionId;
+      if (!sid) {
+        setStatusMsg('Creating session...');
+        const created = await apiClient.createSession({
+          label: setup.label,
+          athlete_code: setup.athleteCode,
+          exercise: 'squat',
+        });
+        sid = created.id;
+        setup.setSessionId(sid);
+      }
+      if (!setup.uploadedA) {
+        setStatusMsg('Uploading Camera A...');
+        await apiClient.uploadVideo(sid, 'A', setup.videoA.file);
+        setup.setUploadedA(true);
+      }
+      if (!setup.uploadedB) {
+        setStatusMsg('Uploading Camera B...');
+        await apiClient.uploadVideo(sid, 'B', setup.videoB.file);
+        setup.setUploadedB(true);
+      }
+      setStatusMsg('Both videos uploaded.');
+      navigate('/calibration');
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : 'Upload failed.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -57,23 +83,24 @@ export function NewAnalysisPage() {
           <div>
             <label className="block text-xs text-[var(--ks-text-secondary)]">Session Label</label>
             <input
-              value={label}
-              onChange={(e) => setLabel(e.target.value)}
+              value={setup.label}
+              onChange={(e) => setup.setLabel(e.target.value)}
               className="mt-1 w-full rounded-[var(--ks-radius-md)] border border-[var(--ks-border-subtle)] bg-[var(--ks-bg-canvas)] px-3 py-2 text-sm"
             />
           </div>
           <div>
             <label className="block text-xs text-[var(--ks-text-secondary)]">Anonymous Athlete Code</label>
             <input
-              value={athleteCode}
-              onChange={(e) => setAthleteCode(e.target.value)}
+              value={setup.athleteCode}
+              onChange={(e) => setup.setAthleteCode(e.target.value)}
               className="mt-1 w-full rounded-[var(--ks-radius-md)] border border-[var(--ks-border-subtle)] bg-[var(--ks-bg-canvas)] px-3 py-2 text-sm"
             />
           </div>
         </div>
 
-        {errorMsg && (
-          <p className="mt-3 text-xs text-[var(--ks-status-error)]">{errorMsg}</p>
+        {errorMsg && <p className="mt-3 text-xs text-[var(--ks-status-error)]">{errorMsg}</p>}
+        {statusMsg && !errorMsg && (
+          <p className="mt-3 text-xs text-[var(--ks-accent-primary)]">{statusMsg}</p>
         )}
         {isDuplicate && (
           <p className="mt-3 flex items-center gap-1.5 text-xs text-[var(--ks-status-warning)]">
@@ -84,22 +111,22 @@ export function NewAnalysisPage() {
 
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           {(['A', 'B'] as const).map((cam) => {
-            const slot = cam === 'A' ? videoA : videoB;
+            const slot = cam === 'A' ? setup.videoA : setup.videoB;
+            const uploaded = cam === 'A' ? setup.uploadedA : setup.uploadedB;
             return (
               <div
                 key={cam}
                 className="rounded-[var(--ks-radius-md)] border border-dashed border-[var(--ks-border-subtle)] bg-[var(--ks-bg-canvas)] p-4"
               >
                 <div className="mb-2 flex items-center justify-between">
-                  <span className="text-sm font-semibold">Camera {cam}</span>
+                  <span className="text-sm font-semibold">
+                    Camera {cam} {uploaded && '· Uploaded'}
+                  </span>
                   {slot && (
                     <button
                       type="button"
-                      onClick={() => {
-                        URL.revokeObjectURL(slot.url);
-                        if (cam === 'A') setVideoA(null);
-                        else setVideoB(null);
-                      }}
+                      aria-label={`Remove Camera ${cam}`}
+                      onClick={() => setup.clearVideo(cam)}
                       className="text-xs text-[var(--ks-text-secondary)] hover:text-[var(--ks-status-error)] cursor-pointer"
                     >
                       <X className="h-4 w-4" />
@@ -135,19 +162,24 @@ export function NewAnalysisPage() {
         <label className="mt-4 flex items-center gap-2 text-xs text-[var(--ks-text-secondary)] cursor-pointer">
           <input
             type="checkbox"
-            checked={consent}
-            onChange={(e) => setConsent(e.target.checked)}
+            checked={setup.consent}
+            onChange={(e) => setup.setConsent(e.target.checked)}
           />
           I confirm participant consent has been obtained for local biomechanics processing.
         </label>
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-          <Button
-            disabled={!videoA || !videoB || !consent}
-            onClick={() => navigate('/calibration')}
-          >
-            Continue to Calibration
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              disabled={!setup.videoA || !setup.videoB || !setup.consent || submitting}
+              onClick={handleSubmit}
+            >
+              {submitting ? 'Uploading...' : 'Continue to Calibration'}
+            </Button>
+            <Button variant="ghost" onClick={setup.resetSetup}>
+              Reset Setup
+            </Button>
+          </div>
           <Button variant="secondary" onClick={() => navigate('/studio/KS-SYN-001')}>
             <Activity className="h-4 w-4" />
             <span>Open Official Synthetic Demo</span>

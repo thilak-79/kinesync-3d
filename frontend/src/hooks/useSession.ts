@@ -1,15 +1,22 @@
-import { useEffect, useState } from 'react';
-import { mockSessionService } from '../services/mockSessionService';
+import { useCallback, useEffect, useState } from 'react';
+import { getSessionService } from '../services/sessionServiceFactory';
 import type { Session, SessionSummary } from '../types/session';
 
 export function useSessionsList() {
   const [sessions, setSessions] = useState<SessionSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const retry = useCallback(() => {
+    setLoading(true);
+    setError(null);
+    setReloadKey((k) => k + 1);
+  }, []);
 
   useEffect(() => {
     let active = true;
-    mockSessionService
+    getSessionService()
       .listSessions()
       .then((data) => {
         if (active) {
@@ -17,38 +24,45 @@ export function useSessionsList() {
           setLoading(false);
         }
       })
-      .catch(() => {
+      .catch((err: unknown) => {
         if (active) {
-          setError('Failed to load session list.');
+          setSessions([]);
+          setError(
+            err instanceof Error
+              ? err.message
+              : 'Failed to load sessions from configured data source.',
+          );
           setLoading(false);
         }
       });
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
 
-  return { sessions, loading, error };
+  return { sessions, loading, error, retry };
 }
 
 export function useSession(sessionId: string | undefined) {
   const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(Boolean(sessionId));
+  const [error, setError] = useState<string | null>(
+    sessionId ? null : 'No session identifier provided.',
+  );
+  const [reloadKey, setReloadKey] = useState(0);
 
-  useEffect(() => {
-    if (!sessionId) {
-      setSession(null);
-      setLoading(false);
-      setError('No session identifier provided.');
-      return;
-    }
-
-    let active = true;
+  const retry = useCallback(() => {
+    if (!sessionId) return;
     setLoading(true);
     setError(null);
+    setReloadKey((k) => k + 1);
+  }, [sessionId]);
 
-    mockSessionService
+  useEffect(() => {
+    if (!sessionId) return;
+
+    let active = true;
+    getSessionService()
       .getSession(sessionId)
       .then((data) => {
         if (!active) return;
@@ -57,12 +71,16 @@ export function useSession(sessionId: string | undefined) {
           setSession(null);
         } else {
           setSession(data);
+          setError(null);
         }
         setLoading(false);
       })
-      .catch(() => {
+      .catch((err: unknown) => {
         if (active) {
-          setError('Failed to load session details.');
+          setSession(null);
+          setError(
+            err instanceof Error ? err.message : 'Failed to load session details.',
+          );
           setLoading(false);
         }
       });
@@ -70,7 +88,7 @@ export function useSession(sessionId: string | undefined) {
     return () => {
       active = false;
     };
-  }, [sessionId]);
+  }, [sessionId, reloadKey]);
 
-  return { session, loading, error };
+  return { session, loading, error, retry };
 }

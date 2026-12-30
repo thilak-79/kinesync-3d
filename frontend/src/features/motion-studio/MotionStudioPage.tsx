@@ -1,6 +1,7 @@
 import { ArrowLeft, Download } from 'lucide-react';
-import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import type { Session } from '../../types/session';
 import { Button } from '../../components/ui/Button';
 import { ErrorState } from '../../components/ui/ErrorState';
 import { Panel } from '../../components/ui/Panel';
@@ -21,13 +22,25 @@ import { useStudioPlayback } from './hooks/useStudioPlayback';
 import { MeasurementsPanel } from './MeasurementsPanel';
 import { Timeline } from './Timeline';
 
-export function MotionStudioPage() {
+export function MotionStudioPage({ demoSession }: { demoSession?: Session }) {
   const { sessionId } = useParams<{ sessionId: string }>();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { session, loading, error } = useSession(sessionId);
+  const fetched = useSession(demoSession ? undefined : sessionId);
+  const session = demoSession ?? fetched.session;
+  const loading = demoSession ? false : fetched.loading;
+  const error = demoSession ? null : fetched.error;
   const { currentTimeSec, setCurrentTimeSec, minTime, maxTime, activeFrame } =
     useTimeline(session?.frames ?? []);
   const [selectedJoint, setSelectedJoint] = useState<string | null>(null);
+
+  useEffect(() => {
+    const tParam = searchParams.get('t');
+    if (tParam !== null) {
+      const parsed = Number(tParam);
+      if (Number.isFinite(parsed)) setCurrentTimeSec(parsed);
+    }
+  }, [searchParams, setCurrentTimeSec]);
 
   const playback = useStudioPlayback({
     frames: session?.frames ?? [],

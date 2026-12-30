@@ -7,9 +7,12 @@ import { SessionFilters } from '../sessions/SessionFilters';
 import { SessionTable } from '../sessions/SessionTable';
 import { FeaturedSession } from './FeaturedSession';
 
+import { getDataMode } from '../../services/sessionServiceFactory';
+
 export function DashboardPage() {
-  const { sessions, loading, error } = useSessionsList();
-  const { session: featured } = useSession('KS-SYN-001');
+  const isSynthetic = getDataMode() === 'synthetic';
+  const { sessions, loading, error, retry } = useSessionsList();
+  const { session: featured } = useSession(isSynthetic ? 'KS-SYN-001' : undefined);
   const [search, setSearch] = useState('');
   const [quality, setQuality] = useState<QualityStatus | 'all'>('all');
 
@@ -31,7 +34,21 @@ export function DashboardPage() {
   };
 
   if (error) {
-    return <ErrorState title="Dashboard unavailable" description={error} />;
+    return (
+      <ErrorState
+        title="Dashboard unavailable"
+        description={error}
+        action={
+          <button
+            type="button"
+            onClick={retry}
+            className="rounded-[var(--ks-radius-md)] border border-[var(--ks-border-subtle)] bg-[var(--ks-bg-panel)] px-4 py-2 text-sm font-medium text-[var(--ks-text-primary)] hover:bg-[var(--ks-bg-panel-hover)] cursor-pointer"
+          >
+            Retry
+          </button>
+        }
+      />
+    );
   }
 
   return (

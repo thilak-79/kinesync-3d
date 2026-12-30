@@ -8,7 +8,7 @@ function getPageMeta(pathname: string): { title: string; subtitle: string } {
   if (pathname.startsWith('/studio')) {
     return {
       title: 'Motion Studio',
-      subtitle: 'Synchronized 2D skeletal preview & knee flexion timeline',
+      subtitle: 'Interactive 3D skeleton and synchronized joint-angle graphs.',
     };
   }
   if (pathname.startsWith('/new-analysis')) {

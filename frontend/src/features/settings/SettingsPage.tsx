@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Panel } from '../../components/ui/Panel';
-import { API_BASE_URL } from '../../services/apiClient';
+import { DEFAULT_API_BASE_URL } from '../../services/apiClient';
 
 export function SettingsPage() {
   const [mode, setMode] = useState<'synthetic' | 'backend'>(
     () => (localStorage.getItem('ks_data_mode') as 'synthetic' | 'backend') || 'synthetic',
   );
   const [apiUrl, setApiUrl] = useState(
-    () => localStorage.getItem('ks_api_url') || API_BASE_URL,
+    () => localStorage.getItem('ks_api_url') || DEFAULT_API_BASE_URL,
   );
 
   const saveMode = (next: 'synthetic' | 'backend') => {

@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { BrandMark } from '../../assets/branding/BrandMark';
+import { getDataMode } from '../../services/sessionServiceFactory';
 import { NAV_ITEMS } from './navigation';
 
 interface SidebarProps {
@@ -63,7 +64,11 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
           <p className="font-medium text-[var(--ks-text-primary)]">
             Phase 1 · Local Prototype
           </p>
-          <p className="mt-0.5">Synthetic demo dataset active</p>
+          <p className="mt-0.5">
+            {getDataMode() === 'backend'
+              ? 'Local FastAPI Backend mode'
+              : 'Synthetic demo dataset active'}
+          </p>
         </div>
       )}
     </aside>
