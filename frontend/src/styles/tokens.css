@@ -1,0 +1,26 @@
+/**
+ * Centralized design tokens for KineSync 3D.
+ * All colors, spacing, and typography tokens are defined here
+ * so components never repeat raw hexadecimal values.
+ */
+:root {
+  --ks-bg-canvas: #0B111B;
+  --ks-bg-sidebar: #101A28;
+  --ks-bg-panel: #131E2C;
+  --ks-bg-panel-hover: #182638;
+  --ks-border-subtle: #28384A;
+
+  --ks-accent-primary: #50E3C2;
+  --ks-accent-comparison: #7FB7FF;
+
+  --ks-text-primary: #F1F5F9;
+  --ks-text-secondary: #A6B6C9;
+
+  --ks-status-warning: #F4BF65;
+  --ks-status-error: #F87171;
+  --ks-status-reliable: #50E3C2;
+
+  --ks-radius-sm: 6px;
+  --ks-radius-md: 8px;
+  --ks-radius-lg: 12px;
+}
